@@ -1,0 +1,12 @@
+.openapi-generator-ignore
+README.md
+pom.xml
+src/main/java/com/example/paymentinit/openapi/api/ApiUtil.java
+src/main/java/com/example/paymentinit/openapi/api/DefaultApi.java
+src/main/java/com/example/paymentinit/openapi/model/AccountRef.java
+src/main/java/com/example/paymentinit/openapi/model/Amount.java
+src/main/java/com/example/paymentinit/openapi/model/PaymentOrderDetails.java
+src/main/java/com/example/paymentinit/openapi/model/PaymentOrderRequest.java
+src/main/java/com/example/paymentinit/openapi/model/PaymentOrderResponse.java
+src/main/java/com/example/paymentinit/openapi/model/PaymentOrderStatusResponse.java
+src/main/java/com/example/paymentinit/openapi/model/Problem.java

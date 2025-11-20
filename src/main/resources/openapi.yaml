@@ -1,0 +1,245 @@
+openapi: 3.0.3
+info:
+  description: |
+    Contract for Payment Initiation / PaymentOrder (migration from legacy SOAP).
+  title: Payment Initiation - PaymentOrder (BIAN)
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /payment-initiation/payment-orders:
+    post:
+      operationId: submitPaymentOrder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderResponse'
+          description: Payment order accepted
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Bad request
+      summary: Initiate a payment order
+      x-content-type: application/json
+      x-accepts:
+        - application/json
+        - application/problem+json
+  /payment-initiation/payment-orders/{id}:
+    get:
+      operationId: getPaymentOrder
+      parameters:
+        - explode: false
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderDetails'
+          description: Payment order found
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not found
+      summary: Retrieve a payment order
+      x-accepts:
+        - application/json
+        - application/problem+json
+  /payment-initiation/payment-orders/{id}/status:
+    get:
+      operationId: getPaymentOrderStatus
+      parameters:
+        - explode: false
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderStatusResponse'
+          description: Status returned
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not found
+      summary: Retrieve payment order status
+      x-accepts:
+        - application/json
+        - application/problem+json
+components:
+  responses:
+    BadRequest:
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+      description: Bad request
+    NotFound:
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+      description: Not found
+  schemas:
+    PaymentOrderRequest:
+      example:
+        externalReference: EXT-123
+        debtorAccount:
+          iban: EC12DEBTOR
+        requestedExecutionDate: 2025-10-31
+        remittanceInformation: Factura 001-123
+        creditorAccount:
+          iban: EC12DEBTOR
+        instructedAmount:
+          amount: 150.75
+          currency: USD
+      properties:
+        externalReference:
+          example: EXT-123
+          type: string
+        debtorAccount:
+          $ref: '#/components/schemas/AccountRef'
+        creditorAccount:
+          $ref: '#/components/schemas/AccountRef'
+        instructedAmount:
+          $ref: '#/components/schemas/Amount'
+        remittanceInformation:
+          example: Factura 001-123
+          type: string
+        requestedExecutionDate:
+          example: 2025-10-31
+          format: date
+          type: string
+      required:
+        - creditorAccount
+        - debtorAccount
+        - externalReference
+        - instructedAmount
+        - requestedExecutionDate
+      type: object
+    AccountRef:
+      example:
+        iban: EC12DEBTOR
+      properties:
+        iban:
+          example: EC12DEBTOR
+          type: string
+      type: object
+    Amount:
+      example:
+        amount: 150.75
+        currency: USD
+      properties:
+        amount:
+          example: 150.75
+          format: double
+          type: number
+        currency:
+          example: USD
+          type: string
+      type: object
+    PaymentOrderResponse:
+      example:
+        paymentOrderId: PO-0001
+        status: ACCEPTED
+      properties:
+        paymentOrderId:
+          example: PO-0001
+          type: string
+        status:
+          example: ACCEPTED
+          type: string
+      type: object
+    PaymentOrderDetails:
+      example:
+        externalReference: EXT-123
+        debtorAccount:
+          iban: EC12DEBTOR
+        requestedExecutionDate: 2000-01-23
+        remittanceInformation: remittanceInformation
+        paymentOrderId: PO-0001
+        creditorAccount:
+          iban: EC12DEBTOR
+        lastUpdate: 2025-10-30T16:25:30Z
+        instructedAmount:
+          amount: 150.75
+          currency: USD
+        status: SETTLED
+      properties:
+        paymentOrderId:
+          example: PO-0001
+          type: string
+        externalReference:
+          example: EXT-123
+          type: string
+        debtorAccount:
+          $ref: '#/components/schemas/AccountRef'
+        creditorAccount:
+          $ref: '#/components/schemas/AccountRef'
+        instructedAmount:
+          $ref: '#/components/schemas/Amount'
+        remittanceInformation:
+          type: string
+        requestedExecutionDate:
+          format: date
+          type: string
+        status:
+          example: SETTLED
+          type: string
+        lastUpdate:
+          example: 2025-10-30T16:25:30Z
+          format: date-time
+          type: string
+      type: object
+    PaymentOrderStatusResponse:
+      example:
+        paymentOrderId: paymentOrderId
+        lastUpdate: 2000-01-23T04:56:07.000+00:00
+        status: status
+      properties:
+        paymentOrderId:
+          type: string
+        status:
+          type: string
+        lastUpdate:
+          format: date-time
+          type: string
+      type: object
+    Problem:
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+      type: object
+
